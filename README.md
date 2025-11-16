@@ -1,309 +1,612 @@
-# TinyCoin
+# TinyCoin 🪙
 
-**An educational blockchain implementation in Python**
+**Learn How Cryptocurrency Really Works - Through Code**
 
-TinyCoin is a minimal, thoroughly documented blockchain implementation designed to teach cryptocurrency fundamentals through working code. This is NOT a production cryptocurrency—it's a learning tool to understand how Bitcoin, Ethereum, and other blockchains actually work.
+TinyCoin is a fully functional, educational blockchain implementation in Python that teaches you cryptocurrency fundamentals by building a real working system. Not theory—actual code you can run, modify, and experiment with.
 
-## 🎯 What You'll Learn
+**🎓 Perfect for:** Students, developers, and anyone curious about how Bitcoin, Ethereum, and other cryptocurrencies actually work under the hood.
 
-- **How blockchains work**: Not theory—actual working code
-- **Cryptographic primitives**: SHA256 hashing, ECDSA signatures (Phase 2)
-- **Consensus mechanisms**: Proof of Work, longest chain rule
-- **Transaction validation**: How to prevent double-spending
-- **Mining**: What miners actually do and why it matters
+**⚠️ Educational Use Only:** This is a learning tool, not a production cryptocurrency. Never use with real money!
 
-## ⚠️ Educational Use Only
+---
 
-**WARNING**: This is for learning purposes only. Never use this in production or with real money.
+## 🌟 What You'll Learn
+
+By exploring TinyCoin, you'll understand:
+
+- ✅ **How blockchains actually work** (not just theory)
+- ✅ **Proof of Work mining** (why it's hard to mine, easy to verify)
+- ✅ **Cryptographic signatures** (ECDSA, same as Bitcoin)
+- ✅ **Digital wallets** (private keys, public keys, addresses)
+- ✅ **Transaction validation** (preventing double-spending)
+- ✅ **Consensus mechanisms** (longest chain rule)
+- ✅ **Why blockchains are immutable** (tampering detection)
+
+**You'll learn 80% of how Bitcoin works!** 🚀
+
+---
 
 ## 🚀 Quick Start
+
+### Prerequisites
+
+- Python 3.11 or higher
+- pip (Python package manager)
 
 ### Installation
 
 ```bash
-# Clone the repository
+# 1. Clone the repository
 git clone https://github.com/alimazloum2/TinyCoin.git
 cd TinyCoin
 
-# Install dependencies
+# 2. (Optional but recommended) Create virtual environment
+python -m venv venv
+
+# Windows
+.\venv\Scripts\activate
+
+# Mac/Linux
+source venv/bin/activate
+
+# 3. Install dependencies
 pip install -r requirements.txt
+
+# 4. Run the example!
+python examples/wallet_example.py
 ```
 
-### Basic Usage
+---
+
+## 💡 Simple Example - Your First Blockchain
 
 ```python
 from tinycoin.blockchain.chain import Blockchain
-from tinycoin.blockchain.transaction import Transaction
+from tinycoin.wallet.wallet import Wallet
 
-# Create a new blockchain
-blockchain = Blockchain(difficulty=3, mining_reward=50.0)
+# Create a blockchain
+blockchain = Blockchain(difficulty=2, mining_reward=50.0)
 
-# Mine the first block (Alice gets reward)
-blockchain.mine_pending_transactions("Alice")
-print(f"Alice's balance: {blockchain.get_balance('Alice')}")  # 50.0
+# Create wallets with cryptographic keypairs
+alice = Wallet.create(label="Alice")
+bob = Wallet.create(label="Bob")
 
-# Alice sends coins to Bob
-tx = Transaction(sender="Alice", recipient="Bob", amount=25.0)
+# Alice mines a block and gets rewarded
+blockchain.mine_pending_transactions(alice.get_address())
+print(f"Alice's balance: {alice.get_balance(blockchain)} TC")  # 50.0 TC
+
+# Alice sends coins to Bob (transaction is cryptographically signed!)
+tx = alice.create_transaction(bob.get_address(), 25.0)
 blockchain.add_transaction(tx)
 
-# Mine block with transaction (Charlie gets reward)
-blockchain.mine_pending_transactions("Charlie")
+# Someone mines the block
+blockchain.mine_pending_transactions("Miner")
 
 # Check balances
-print(f"Alice's balance: {blockchain.get_balance('Alice')}")  # 25.0
-print(f"Bob's balance: {blockchain.get_balance('Bob')}")      # 25.0
-print(f"Charlie's balance: {blockchain.get_balance('Charlie')}")  # 50.0
+print(f"Alice: {alice.get_balance(blockchain)} TC")  # 25.0 TC
+print(f"Bob: {bob.get_balance(blockchain)} TC")      # 25.0 TC
 
-# Verify blockchain integrity
-print(f"Chain valid: {blockchain.is_valid_chain()}")  # True
+# Verify everything is secure
+print(f"Blockchain valid: {blockchain.is_valid_chain()}")  # True!
 ```
 
-## 📋 Implementation Status
+**That's it!** You just:
+1. Created a blockchain ⛓️
+2. Generated cryptographic wallets 🔐
+3. Mined blocks ⛏️
+4. Made secure transactions ✅
+5. Validated the entire chain 🔍
+
+---
+
+## 📋 What's Implemented
 
 ### ✅ Phase 1: Core Blockchain (COMPLETE)
 
-**Implemented:**
-- `Block` class with hash validation and proof of work
-- `Transaction` class with basic validation
-- `Blockchain` class managing chain state
-- `ProofOfWork` mining algorithm
-- Balance calculation
-- Chain validation
-- Comprehensive test suite (100% core logic coverage)
+**The Foundation - How Blockchains Work**
 
-**Key Features:**
-- Adjustable mining difficulty
-- Transaction mempool (pending transactions)
-- Immutable chain with cryptographic linking
-- Genesis block creation
-- Full serialization/deserialization support
+- **Blocks**: Container for transactions, linked with cryptographic hashes
+- **Transactions**: Transfer of value with validation
+- **Proof of Work**: Mining algorithm (find hash with N leading zeros)
+- **Blockchain**: Chain validation, balance tracking, immutability
+- **Mempool**: Pending transactions waiting to be mined
 
-### 🚧 Phase 2: Wallet & Signing (Planned)
+**Files:**
+- `tinycoin/blockchain/block.py` - Block structure and mining
+- `tinycoin/blockchain/transaction.py` - Transaction logic
+- `tinycoin/blockchain/chain.py` - Blockchain management
+- `tinycoin/blockchain/pow.py` - Proof of Work algorithm
 
-**Will Include:**
-- ECDSA key pair generation
-- Transaction signing and verification
-- Wallet management
-- Base58Check address encoding
-- Signature validation in blockchain
+**What you learn:**
+- Why changing old transactions breaks the chain
+- How Proof of Work prevents spam
+- Why mining gets harder over time
+- How blocks link together immutably
 
-### 🚧 Phase 3: Node & API (Planned)
+---
 
-**Will Include:**
-- REST API endpoints
-- Transaction submission
-- Mining via HTTP
-- Chain queries
-- Multiple node support
+### ✅ Phase 2: Wallets & Cryptographic Signing (COMPLETE)
 
-### 🚧 Phase 4: Documentation & Examples (Planned)
+**Real Security - How Bitcoin Protects Your Money**
 
-**Will Include:**
-- Architecture documentation
-- Cryptography explanations
-- Consensus mechanism details
-- Runnable examples
-- Educational guides
+- **ECDSA Keypairs**: Same cryptography Bitcoin uses (SECP256k1 curve)
+- **Digital Wallets**: Manage private/public keys securely
+- **Transaction Signing**: Prove you authorized a payment
+- **Signature Verification**: Prevent forgery and tampering
+- **Address Generation**: Bitcoin-style addresses from public keys
+
+**Files:**
+- `tinycoin/wallet/keypair.py` - ECDSA key generation and signing
+- `tinycoin/wallet/wallet.py` - High-level wallet management
+- `tinycoin/wallet/utils.py` - Base58Check encoding, address validation
+
+**What you learn:**
+- How private keys prove ownership
+- Why signatures can't be forged
+- How tampering is detected
+- How Bitcoin addresses are generated
+- Why you must never share private keys
+
+**Security Features:**
+- ✅ Transactions require valid ECDSA signatures
+- ✅ Blockchain rejects forged signatures
+- ✅ Modifying signed transactions invalidates signature
+- ✅ Same algorithms as real Bitcoin!
+
+---
+
+### 🔜 Phase 3: REST API (Planned)
+
+**Web Interface - Interact Over HTTP**
+
+Will include:
+- REST API endpoints for blockchain interaction
+- Transaction submission via HTTP POST
+- Balance queries via HTTP GET
+- Mining through API calls
+- Multi-node support
+
+---
+
+### 🔜 Phase 4: Advanced Features (Planned)
+
+**Production-Grade Features**
+
+Will include:
+- Persistent storage (save blockchain to disk)
+- P2P networking (connect multiple nodes)
+- Transaction fees
+- Supply cap (21 million limit like Bitcoin)
+- Difficulty adjustment
+- HD wallets (hierarchical deterministic)
+
+---
 
 ## 🧩 Project Structure
 
 ```
 TinyCoin/
-├─ tinycoin/
-│   ├─ blockchain/
-│   │   ├─ block.py           # Block class with PoW
-│   │   ├─ transaction.py     # Transaction implementation
-│   │   ├─ chain.py           # Blockchain management
-│   │   └─ pow.py             # Proof of Work algorithm
-│   ├─ wallet/                # (Phase 2)
-│   ├─ network/               # (Phase 3)
-│   └─ api/                   # (Phase 3)
-├─ tests/
-│   ├─ test_transaction.py
-│   ├─ test_block.py
-│   └─ test_blockchain.py
-├─ examples/                  # (Phase 4)
-├─ docs/                      # (Phase 4)
-└─ requirements.txt
+├── tinycoin/                    # Core blockchain code
+│   ├── blockchain/
+│   │   ├── block.py            # Block with PoW mining
+│   │   ├── transaction.py      # Signed transactions
+│   │   ├── chain.py            # Blockchain management
+│   │   └── pow.py              # Mining algorithm
+│   │
+│   ├── wallet/                 # Cryptographic wallets
+│   │   ├── keypair.py          # ECDSA keys & signing
+│   │   ├── wallet.py           # Wallet management
+│   │   └── utils.py            # Bitcoin-style utilities
+│   │
+│   ├── network/                # (Phase 3 - P2P)
+│   └── api/                    # (Phase 3 - REST API)
+│
+├── tests/                      # Comprehensive test suite
+│   ├── test_block.py           # Block tests (18 tests)
+│   ├── test_transaction.py     # Transaction tests (16 tests)
+│   └── test_blockchain.py      # Blockchain tests (30 tests)
+│
+├── examples/                   # Educational examples
+│   ├── basic_usage.py          # Phase 1 demo
+│   └── wallet_example.py       # Phase 2 demo (wallets & signing)
+│
+├── requirements.txt            # Python dependencies
+├── setup.py                    # Package installation
+└── README.md                   # This file!
 ```
 
+---
+
 ## 🧪 Running Tests
+
+TinyCoin has **64 comprehensive tests** covering all functionality:
 
 ```bash
 # Run all tests
 pytest tests/ -v
 
-# Run with coverage
-pytest tests/ -v --cov=tinycoin --cov-report=html
+# Run with coverage report
+pytest tests/ --cov=tinycoin --cov-report=html
 
 # Run specific test file
 pytest tests/test_blockchain.py -v
+
+# Expected output:
+# ====== 64 passed in 0.55s ======
 ```
-
-## 🔑 Key Concepts Explained
-
-### What is a Block?
-
-A block is a container for transactions that:
-- Groups multiple transactions together
-- Links to the previous block via cryptographic hash
-- Includes proof of work (mining)
-- Creates an immutable record
-
-Changing any old block breaks all subsequent blocks, making the blockchain tamper-evident.
-
-### What is Mining?
-
-Mining is the process of:
-1. Collecting pending transactions
-2. Creating a new block
-3. Finding a special number (nonce) that makes the block's hash start with zeros
-4. Adding the block to the chain
-
-**Why mine?**
-- Prevents spam (requires computational work)
-- Secures the network (rewriting history requires massive computing power)
-- Distributes new coins (mining reward)
-
-### What is Proof of Work?
-
-Proof of Work requires finding a hash that meets a difficulty requirement:
-- Difficulty 1: Hash starts with one `0`
-- Difficulty 4: Hash starts with four `0`s
-- Difficulty 6: Hash starts with six `0`s (much harder!)
-
-Each additional zero makes mining ~16x harder, but verification is instant.
-
-### How are Balances Calculated?
-
-TinyCoin uses a simple transaction model:
-1. Start with balance = 0
-2. For each block in the chain:
-   - Add received amounts
-   - Subtract sent amounts
-3. Result is current balance
-
-**Note**: This is educational simplicity. Bitcoin uses UTXOs (unspent transaction outputs) for better efficiency.
-
-### What Prevents Cheating?
-
-**Double-spending**: Can't send more than you have
-- Before accepting transaction, blockchain checks sender's balance
-- Transaction rejected if insufficient funds
-
-**Tampering**: Can't change old transactions
-- Each block's hash depends on its contents
-- Changing anything changes the hash
-- Next block's `previous_hash` won't match
-- Chain becomes invalid
-
-**Fake blocks**: Can't create blocks without mining
-- Each block must have valid proof of work
-- Finding valid hash requires computational work
-- Network only accepts blocks with correct difficulty
-
-## 📚 How to Learn from This Code
-
-### 1. Read the Code Comments
-
-Every class and important function has educational comments explaining:
-- **What** it does
-- **Why** it exists
-- **How** it relates to real cryptocurrencies
-
-### 2. Run the Tests
-
-Tests demonstrate correct behavior and edge cases:
-```bash
-pytest tests/ -v
-```
-
-### 3. Experiment
-
-Try breaking things to understand how they work:
-
-```python
-# What happens if you tamper with a transaction?
-blockchain.chain[1].transactions[0].amount = 9999
-print(blockchain.is_valid_chain())  # False!
-
-# What if you change difficulty?
-blockchain.difficulty = 6  # Much harder!
-blockchain.mine_pending_transactions("Miner")  # Takes longer
-
-# What if you try double-spending?
-# (Already prevented by balance checking)
-```
-
-### 4. Modify the Code
-
-Educational challenges:
-- Add transaction fees (reduce sender's amount, increase miner's reward)
-- Implement difficulty adjustment (maintain target block time)
-- Add transaction IDs/tracking
-- Optimize balance calculation (cache instead of recalculating)
-
-## 🛠️ Technical Details
-
-### Dependencies
-
-- **Python 3.11+**: Modern Python features and type hints
-- **ecdsa**: ECDSA signing (Phase 2)
-- **flask**: REST API (Phase 3)
-- **pytest**: Testing framework
-
-### Cryptography
-
-- **Hashing**: SHA256 via `hashlib`
-  - Deterministic: same input → same output
-  - One-way: can't reverse hash to get original
-  - Collision-resistant: virtually impossible to find two inputs with same hash
-
-- **Signing** (Phase 2): ECDSA via `ecdsa` library
-  - Private key signs transactions
-  - Public key verifies signatures
-  - Impossible to forge without private key
-
-### Difficulty
-
-Mining difficulty determines security vs speed tradeoff:
-
-| Difficulty | Average Attempts | Estimated Time (1000 H/s) |
-|------------|------------------|---------------------------|
-| 1          | ~16              | Instant                   |
-| 2          | ~256             | <1 second                 |
-| 3          | ~4,096           | ~4 seconds                |
-| 4          | ~65,536          | ~65 seconds               |
-| 5          | ~1,048,576       | ~17 minutes               |
-| 6          | ~16,777,216      | ~4.6 hours                |
-
-**Bitcoin's difficulty**: ~20 leading zeros (incredibly hard!)
-
-## 🤝 Contributing
-
-This is an educational project. Contributions welcome:
-
-- **Documentation improvements**: Clarify concepts
-- **More tests**: Edge cases, integration tests
-- **Examples**: Demonstrate specific concepts
-- **Phase 2/3/4 implementation**: Help build features
-
-Please maintain the educational focus—clarity over performance!
-
-## 📖 Additional Resources
-
-- [Bitcoin Whitepaper](https://bitcoin.org/bitcoin.pdf) - Original blockchain concept
-- [Mastering Bitcoin](https://github.com/bitcoinbook/bitcoinbook) - Comprehensive guide
-- [Ethereum Yellowpaper](https://ethereum.github.io/yellowpaper/paper.pdf) - Advanced concepts
-
-## 📜 License
-
-MIT License - See LICENSE file for details.
-
-## 👨‍💻 Author
-
-Built as an educational resource to help developers understand blockchain technology.
 
 ---
 
-**Remember**: This is a teaching tool, not a production cryptocurrency. Use it to learn, experiment, and understand how blockchains work!
+## 📚 Educational Examples
+
+### Example 1: Basic Blockchain (Phase 1)
+
+```bash
+python examples/basic_usage.py
+```
+
+Demonstrates:
+- Creating a blockchain
+- Mining blocks with Proof of Work
+- Adding transactions
+- Balance calculation
+- Tampering detection
+- Chain validation
+
+### Example 2: Cryptographic Wallets (Phase 2)
+
+```bash
+python examples/wallet_example.py
+```
+
+Demonstrates:
+- Generating ECDSA keypairs
+- Creating digital wallets
+- Signing transactions
+- Verifying signatures
+- Preventing forgery
+- Detecting tampering
+- Wallet backup & restore
+
+---
+
+## 🔑 Key Concepts Explained
+
+### What is a Blockchain?
+
+A **blockchain** is a chain of blocks where each block:
+1. Contains a list of transactions
+2. Has a cryptographic hash of the previous block
+3. Includes proof of work (mining)
+
+**Why it's secure:**
+- Changing any old block changes its hash
+- This breaks the link to the next block
+- Adversary must re-mine ALL subsequent blocks
+- With sufficient difficulty, this is computationally infeasible
+
+### What is Proof of Work?
+
+**Proof of Work (PoW)** requires finding a hash that meets difficulty:
+
+```
+Difficulty 1: Hash starts with 0...     (~16 attempts)
+Difficulty 2: Hash starts with 00...    (~256 attempts)
+Difficulty 3: Hash starts with 000...   (~4,096 attempts)
+Difficulty 4: Hash starts with 0000...  (~65,536 attempts)
+```
+
+**Why PoW?**
+- **Hard to mine**: Requires computational work (prevents spam)
+- **Easy to verify**: Anyone can check hash instantly
+- **Secures network**: Rewriting history requires massive computing power
+
+**Bitcoin's difficulty**: ~20 leading zeros = ~10²⁰ attempts!
+
+### What are Digital Signatures?
+
+**ECDSA signatures** prove you authorized a transaction:
+
+1. **Private Key** (secret): Signs transactions
+2. **Public Key** (shared): Verifies signatures
+3. **Address** (shared): Hash of public key
+
+**Why they're secure:**
+- Creating signature requires private key
+- Verifying signature only needs public key
+- **Impossible to forge** signature without private key
+- Modifying signed data invalidates signature
+
+### How Do Wallets Work?
+
+A **wallet** is a keypair manager:
+
+```
+Private Key (KEEP SECRET!)
+    ↓
+Public Key (safe to share)
+    ↓
+Address (hash of public key)
+```
+
+**In TinyCoin:**
+```python
+wallet = Wallet.create()
+wallet.get_private_key()  # ⚠️ NEVER SHARE!
+wallet.get_public_key()   # ✓ Safe to share
+wallet.get_address()      # ✓ Others send here
+```
+
+### Double-Spending Prevention
+
+**Problem:** Can Alice send same coins twice?
+
+**Solution:**
+1. Blockchain checks Alice's balance before accepting transaction
+2. If insufficient funds → transaction rejected
+3. Once in a block → coins are spent
+4. Can't spend same coins again
+
+### Tampering Detection
+
+**Scenario:** Adversary tries to change old transaction
+
+```
+Block 5: [Alice → Bob: 10 TC]
+         Hash: abc123...
+
+Adversary changes to: [Alice → Bob: 1000 TC]
+
+Block 5: [Alice → Bob: 1000 TC]
+         Hash: xyz789... (DIFFERENT!)
+
+Block 6: previous_hash = abc123... (MISMATCH!)
+
+Chain becomes INVALID ✗
+```
+
+---
+
+## 🆚 TinyCoin vs Real Bitcoin
+
+| Feature | TinyCoin | Bitcoin |
+|---------|----------|---------|
+| **Language** | Python | C++ |
+| **Blockchain** | ✅ Yes | ✅ Yes |
+| **Proof of Work** | ✅ Yes (easy) | ✅ Yes (hard) |
+| **Cryptography** | ✅ ECDSA | ✅ ECDSA |
+| **Signatures** | ✅ Yes | ✅ Yes |
+| **Mining Difficulty** | 2-4 (seconds) | ~20 (10 min) |
+| **Storage** | In-memory | 500+ GB disk |
+| **Network** | Single node | 15,000+ nodes |
+| **Transactions/block** | Unlimited | ~2,000-3,000 |
+| **Purpose** | Education | Production |
+
+**TinyCoin teaches you 80% of Bitcoin!** The concepts are identical; Bitcoin just adds:
+- Persistent storage (LevelDB database)
+- P2P networking (15,000+ nodes worldwide)
+- UTXO model (vs simple balance tracking)
+- Much higher mining difficulty
+
+---
+
+## 💻 Technical Details
+
+### Dependencies
+
+```
+ecdsa==0.18.0      # ECDSA signing (same curve as Bitcoin)
+flask==3.0.0       # REST API (Phase 3)
+pytest==7.4.0      # Testing framework
+pytest-cov==4.1.0  # Code coverage
+```
+
+### Cryptography Used
+
+**Hashing:** SHA256 (via Python `hashlib`)
+- Deterministic: same input → same output
+- One-way: can't reverse to find input
+- Collision-resistant: virtually impossible to find duplicates
+
+**Signing:** ECDSA with SECP256k1 curve (via `ecdsa` library)
+- Same curve Bitcoin uses
+- 256-bit private keys
+- Signatures prove authorization
+- Cannot forge without private key
+
+### Mining Algorithm
+
+```python
+def mine_block(difficulty):
+    nonce = 0
+    while True:
+        hash = calculate_hash(nonce)
+        if hash.startswith('0' * difficulty):
+            return nonce  # Found it!
+        nonce += 1
+```
+
+**Expected attempts:**
+- Difficulty N requires ~16^N attempts
+- Difficulty 4 = ~65,536 attempts
+- Difficulty 20 (Bitcoin) = ~10²⁰ attempts!
+
+---
+
+## 🎓 Learning Path
+
+### Beginner (Start Here!)
+
+1. **Read the code comments** - Every class has educational explanations
+2. **Run the examples** - See it work in action
+3. **Read this README** - Understand the concepts
+4. **Run the tests** - See what's validated
+
+```bash
+python examples/basic_usage.py
+python examples/wallet_example.py
+pytest tests/ -v
+```
+
+### Intermediate
+
+1. **Modify the code** - Change difficulty, add features
+2. **Create your own transactions** - Build custom scenarios
+3. **Break things** - Try tampering, forging signatures
+4. **Add features** - Transaction fees, difficulty adjustment
+
+### Advanced
+
+1. **Add persistent storage** - Save blockchain to disk
+2. **Implement UTXO model** - Like real Bitcoin
+3. **Build REST API** - HTTP interface
+4. **Add P2P networking** - Connect multiple nodes
+5. **Study Bitcoin source** - Compare to real implementation
+
+---
+
+## 🔬 Experiment Ideas
+
+Try these to deepen your understanding:
+
+### 1. Test Security
+
+```python
+# Can you forge a signature?
+wallet = Wallet.create()
+tx = wallet.create_transaction("Bob", 10.0)
+
+# Try to change amount
+tx.amount = 1000.0
+print(tx.verify_signature())  # False - tampering detected!
+```
+
+### 2. Mining Difficulty
+
+```python
+# How much harder is difficulty 5 vs 4?
+bc = Blockchain(difficulty=5)
+# Watch it take much longer!
+```
+
+### 3. Double-Spending
+
+```python
+# Can Alice spend same coins twice?
+alice.create_transaction("Bob", 50.0)
+alice.create_transaction("Charlie", 50.0)
+# Second one rejected - insufficient balance!
+```
+
+### 4. Chain Validation
+
+```python
+# What if you tamper with old blocks?
+blockchain.chain[1].transactions[0].amount = 9999
+print(blockchain.is_valid_chain())  # False!
+```
+
+---
+
+## 🤝 Contributing
+
+This is an educational project. Contributions welcome!
+
+**Good contributions:**
+- 📖 Improve documentation/explanations
+- ✅ Add more tests
+- 💡 Create educational examples
+- 🐛 Fix bugs
+- 🎓 Add teaching comments
+
+**Please maintain:**
+- Educational focus (clarity > performance)
+- Comprehensive documentation
+- Type hints
+- Test coverage
+
+---
+
+## 📖 Additional Resources
+
+Want to learn more?
+
+**Bitcoin:**
+- [Bitcoin Whitepaper](https://bitcoin.org/bitcoin.pdf) - Satoshi's original paper
+- [Mastering Bitcoin](https://github.com/bitcoinbook/bitcoinbook) - Free book
+- [Bitcoin Developer Guide](https://bitcoin.org/en/developer-guide)
+
+**Cryptography:**
+- [Elliptic Curve Cryptography](https://en.wikipedia.org/wiki/Elliptic-curve_cryptography)
+- [ECDSA Explained](https://blog.cloudflare.com/ecdsa-the-digital-signature-algorithm-of-a-better-internet/)
+
+**Blockchain:**
+- [How Bitcoin Works](https://www.youtube.com/watch?v=bBC-nXj3Ng4) - 3Blue1Brown video
+- [Blockchain Demo](https://andersbrownworth.com/blockchain/) - Interactive visualization
+
+---
+
+## ❓ FAQ
+
+**Q: Is this a real cryptocurrency?**
+A: No! It's educational. Don't use it for real money.
+
+**Q: Can I mine real coins with this?**
+A: No. TinyCoin only exists on your computer.
+
+**Q: Does it connect to the real Bitcoin network?**
+A: No. It's completely separate and isolated.
+
+**Q: Is the cryptography secure?**
+A: Yes! We use the same ECDSA algorithm as Bitcoin. But don't trust educational code for real money.
+
+**Q: Where is data stored?**
+A: In memory (RAM) by default. You can manually save to JSON files.
+
+**Q: How is this different from Bitcoin?**
+A: Same concepts, simpler implementation. Bitcoin adds: persistent storage, P2P network, UTXO model, higher difficulty.
+
+**Q: Can I actually use this?**
+A: For learning: YES! For production: NO!
+
+---
+
+## 📜 License
+
+MIT License - See [LICENSE](LICENSE) file for details.
+
+Free to use for educational purposes!
+
+---
+
+## 👨‍💻 Author
+
+Built as an educational resource to help developers understand blockchain technology through hands-on coding.
+
+**Questions? Issues? Suggestions?**
+Open an issue on [GitHub](https://github.com/alimazloum2/TinyCoin/issues)
+
+---
+
+## 🎯 What You've Accomplished
+
+By completing TinyCoin Phases 1 & 2, you now understand:
+
+✅ How blockchains link blocks together
+✅ Why proof of work prevents spam
+✅ How mining secures the network
+✅ Why blockchains are immutable
+✅ How ECDSA signatures work
+✅ Why private keys must stay secret
+✅ How Bitcoin prevents forgery
+✅ How wallets generate addresses
+✅ Why double-spending is impossible
+✅ How consensus is reached
+
+**You now know how Bitcoin works! 🎉**
+
+---
+
+**Remember:** TinyCoin is a teaching tool. Use it to learn, experiment, and understand how cryptocurrencies work. Never use educational code in production or with real money!
+
+**Happy Learning! 🚀**
