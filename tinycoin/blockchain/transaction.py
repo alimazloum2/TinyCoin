@@ -40,7 +40,8 @@ class Transaction:
         recipient: str,
         amount: float,
         timestamp: Optional[float] = None,
-        signature: Optional[str] = None
+        signature: Optional[str] = None,
+        public_key: Optional[str] = None
     ):
         """Initialize a new transaction.
 
@@ -50,6 +51,7 @@ class Transaction:
             amount: Amount to transfer (must be positive)
             timestamp: Transaction creation time (defaults to current time)
             signature: ECDSA signature (initially None, added when signing)
+            public_key: Sender's public key (hex), used to verify signature
 
         Raises:
             ValueError: If amount is not positive
@@ -62,6 +64,7 @@ class Transaction:
         self.amount = amount
         self.timestamp = timestamp or time.time()
         self.signature = signature
+        self.public_key = public_key
 
     def calculate_hash(self) -> str:
         """Calculate the SHA256 hash of this transaction's data.
@@ -110,6 +113,56 @@ class Transaction:
         """
         return self.sender is None
 
+    def verify_signature(self) -> bool:
+        """Verify that the transaction signature is valid.
+
+        This checks:
+        1. Transaction has a signature
+        2. Transaction has a public key
+        3. Signature was created by the private key corresponding to public_key
+        4. Transaction hasn't been modified since signing
+
+        For coinbase transactions, always returns True (no signature needed).
+
+        Why this matters:
+        - Proves the sender authorized this transaction
+        - Prevents forgery: can't create valid signature without private key
+        - Prevents tampering: changing any data invalidates signature
+
+        Returns:
+            bool: True if signature is valid or is coinbase transaction
+
+        Example:
+            >>> from tinycoin.wallet.wallet import Wallet
+            >>> wallet = Wallet.create()
+            >>> tx = wallet.create_transaction("Bob", 10.0)
+            >>> tx.verify_signature()  # True
+        """
+        # Coinbase transactions don't need signatures
+        if self.is_coinbase():
+            return True
+
+        # Must have signature and public key
+        if not self.signature or not self.public_key:
+            return False
+
+        try:
+            # Import here to avoid circular dependency
+            from ..wallet.keypair import Keypair
+
+            # Get transaction hash (what was signed)
+            tx_hash = self.calculate_hash()
+
+            # Verify signature with public key
+            return Keypair.verify_with_public_key(
+                tx_hash,
+                self.signature,
+                self.public_key
+            )
+        except Exception as e:
+            # Any error means invalid signature
+            return False
+
     def to_dict(self) -> dict:
         """Convert transaction to dictionary format.
 
@@ -127,6 +180,7 @@ class Transaction:
             'amount': self.amount,
             'timestamp': self.timestamp,
             'signature': self.signature,
+            'public_key': self.public_key,
             'hash': self.calculate_hash()
         }
 
@@ -148,7 +202,8 @@ class Transaction:
             recipient=data['recipient'],
             amount=data['amount'],
             timestamp=data.get('timestamp'),
-            signature=data.get('signature')
+            signature=data.get('signature'),
+            public_key=data.get('public_key')
         )
 
     def __repr__(self) -> str:

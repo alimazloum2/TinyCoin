@@ -298,10 +298,15 @@ class Blockchain:
                 if tx.is_coinbase():
                     continue
 
-                # In Phase 2, we'll add signature verification here
-                # For now, just basic validation
+                # Basic validation
                 if tx.amount <= 0:
                     print(f"Block {i}: invalid transaction amount")
+                    return False
+
+                # Phase 2: Verify transaction signature
+                if not tx.verify_signature():
+                    print(f"Block {i}: invalid transaction signature")
+                    print(f"  Transaction: {tx}")
                     return False
 
         return True
